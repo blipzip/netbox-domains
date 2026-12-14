@@ -99,8 +99,8 @@ The tests run inside a NetBox installation that has the plugin installed and ena
 python3 manage.py test netbox_domains
 ```
 
-CI runs ruff, a package build, and the test suite against NetBox 4.7 on every push and pull
-request. See [.github/workflows/ci.yml](.github/workflows/ci.yml).
+CI runs ruff, a package build, and the test suite against NetBox 4.7 on every push to `main` and
+every pull request into `main`. See [.github/workflows/ci.yml](.github/workflows/ci.yml).
 
 ## License
 
