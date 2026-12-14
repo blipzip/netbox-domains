@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "netbox_domains"
+dynamic = ["version"]
+description = "NetBox plugin for tracking domain names, their registrars and tenants"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "BlipZip", email = "inbox@blip.zip" }]
+requires-python = ">=3.12"
+# NetBox itself is never a pip dependency: the plugin is installed into NetBox's own environment
+dependencies = []
+keywords = ["netbox", "netbox-plugin", "dns", "domains"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Framework :: Django",
+    "Intended Audience :: System Administrators",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: System :: Networking",
+]
+
+[project.urls]
+Homepage = "https://github.com/blipzip/netbox-domains"
+Source = "https://github.com/blipzip/netbox-domains"
+Issues = "https://github.com/blipzip/netbox-domains/issues"
+Changelog = "https://github.com/blipzip/netbox-domains/blob/main/CHANGELOG.md"
+
+[tool.setuptools.dynamic]
+version = { attr = "netbox_domains.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["netbox_domains*"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["netbox_domains/migrations"]
+
+[tool.ruff.lint]
+# Imports follow NetBox's own grouping (Django/third party, then NetBox apps, then local), which isort cannot express
+select = ["E", "F", "W"]

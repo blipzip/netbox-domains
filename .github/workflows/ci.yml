@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install ruff==0.17.7
+      - run: ruff check .
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install build==1.6.1 twine==7.0.0
+      - run: python -m build
+      - run: twine check --strict dist/*
+      - name: Check wheel contents
+        run: |
+          unzip -l dist/*.whl > wheel.txt
+          grep -q 'netbox_domains/migrations/0001_initial.py' wheel.txt
+          grep -q 'licenses/LICENSE' wheel.txt
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13", "3.14"]
+        netbox-series: ["4.7"]
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: netbox
+          POSTGRES_PASSWORD: netbox
+          POSTGRES_DB: netbox
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+      redis:
+        image: valkey/valkey:9.1-alpine
+        ports: ["6379:6379"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: plugin
+      - name: Find latest NetBox ${{ matrix.netbox-series }} release
+        id: netbox
+        run: |
+          tag=$(git ls-remote --tags --refs https://github.com/netbox-community/netbox.git "v${{ matrix.netbox-series }}.*" \
+            | awk -F/ '{print $3}' | sort -V | tail -1)
+          echo "Using NetBox $tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          repository: netbox-community/netbox
+          ref: ${{ steps.netbox.outputs.tag }}
+          path: netbox
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: netbox/requirements.txt
+      - name: Install NetBox and the plugin
+        run: |
+          pip install -r netbox/requirements.txt
+          pip install ./plugin
+          cp plugin/.github/netbox/configuration.py netbox/netbox/netbox/configuration.py
+      - name: Check for missing migrations
+        working-directory: netbox/netbox
+        run: python manage.py makemigrations netbox_domains --check --dry-run
+      - name: Run tests
+        working-directory: netbox/netbox
+        run: python manage.py test netbox_domains --parallel
