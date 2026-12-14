@@ -14,6 +14,7 @@ The first release. It supports NetBox 4.7.
 - NetBox contact assignments on domains and registrars, shown on a Contacts tab.
 - Optional NetBox tenant on domains, with tenant and tenant group filters and columns.
 - UI views for list, detail, add, edit and delete, plus bulk import, bulk edit and bulk delete.
+  Cloning a domain copies its status, registrar and tenant.
 - REST API at `/api/plugins/domains/domains/` and `/api/plugins/domains/registrars/`, with
   filtering of domains by status, registrar, tenant, tag and contact.
 - Domains and registrars in the global search.
