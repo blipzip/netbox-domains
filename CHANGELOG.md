@@ -18,3 +18,6 @@ The first release. It supports NetBox 4.7.
   filtering of domains by status, registrar, tenant, tag and contact.
 - Domains and registrars in the global search.
 - A top-level Domains section in the navigation menu.
+- A publish workflow that runs when a GitHub release is published. It builds the package and is set
+  up for PyPI trusted publishing (OIDC), so no API token is stored. Its upload step is turned off
+  until the PyPI project exists.
