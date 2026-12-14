@@ -4,7 +4,7 @@ NetBox plugin (Django app `netbox_domains`) for domain names, their registrars, 
 It targets NetBox 4.7 (`min_version`/`max_version` in `netbox_domains/__init__.py`).
 
 - Repository: https://github.com/blipzip/netbox-domains
-- PyPI project: `netbox_domains` (owner BlipZip). It has not been published yet.
+- PyPI project: `netbox_domains` (owner BlipZip), published from GitHub Actions. See [Releasing](#releasing).
 - Display name: **NetBox Domains**
 
 ## Naming and trademark
@@ -41,6 +41,12 @@ Conventions this repo follows:
   `verbose_name`, `version`, `author`, `author_email`, `base_url`, `min_version` and `max_version`.
 - **Version:** single-sourced from `__version__`. pyproject reads it with
   `[tool.setuptools.dynamic]`.
+- **Version bumps:** a version is final once its GitHub release (`v<version>`) exists. Every PR that
+  changes `main` after that must bump `__version__` in the same PR, following semver: patch for fixes and
+  changes outside the plugin (CI, docs, packaging), minor for new features or a new NetBox series, major
+  for breaking changes. Before 1.0, breaking changes bump the minor version. With the bump, add a new
+  "unreleased" section at the top of `CHANGELOG.md` and a row to `COMPATIBILITY.md`. Never edit the
+  CHANGELOG section of a released version.
 - **Dependencies:** never add NetBox to `dependencies`. The plugin installs into NetBox's own
   environment.
 - **NetBox version range:**
@@ -87,3 +93,26 @@ The first run without `--keepdb` builds the test database from scratch, which ta
 - Build: `python -m build && twine check --strict dist/*`
 
 Record user-visible changes in `CHANGELOG.md`.
+
+## Releasing
+
+`.github/workflows/publish.yml` publishes to PyPI with trusted publishing (OIDC). No PyPI token is stored
+anywhere: never add one as a secret.
+
+- **Trigger:** publishing a GitHub release. Its tag must be `v` plus `__version__`, for example `v0.1.0`,
+  or the build job fails before anything is uploaded. PyPI never accepts the same version twice.
+- **Jobs:** `build` builds and checks the distributions without special permissions and uploads them as an
+  artifact. `publish` runs in the `Release` environment, the only job with `id-token: write`, and uploads
+  them with `pypa/gh-action-pypi-publish`.
+- **Release environment:** the GitHub environment that gates publishing. Only `v*` tags may deploy to it, a
+  maintainer must approve each deployment, and it has no secrets. Don't use it in any other job or workflow.
+- **PyPI trusted publisher:** owner `blipzip`, repository `netbox-domains`, workflow `publish.yml`,
+  environment `Release`. Renaming the workflow file or the environment breaks publishing until the
+  publisher on PyPI is updated to match.
+- **Pinning:** actions in `publish.yml` are pinned to commit SHAs with a version comment, and pip tools to
+  exact versions. Keep them pinned when updating.
+
+To release: `__version__` was already bumped by the first PR after the previous release (see Version
+bumps). In a PR, change that version's `CHANGELOG.md` heading from "unreleased" to the release date and
+merge it to `main`. Then publish a GitHub release from `main` tagged `v<__version__>` and approve the
+deployment.

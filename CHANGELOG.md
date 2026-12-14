@@ -3,7 +3,14 @@
 All notable changes to this project are documented here. The project uses
 [semantic versioning](https://semver.org/).
 
-## 0.1.0 (unreleased)
+## 0.1.1 (unreleased)
+
+The first release on PyPI. The plugin is unchanged from 0.1.0.
+
+- Releases are published to PyPI from GitHub Actions when a GitHub release is published, using
+  trusted publishing (OIDC), so no API token is stored.
+
+## 0.1.0 (2026-12-14)
 
 The first release. It supports NetBox 4.7.
 
