@@ -88,10 +88,3 @@ jobs:
       - name: Run tests
         working-directory: netbox/netbox
         run: python manage.py test netbox_domains --parallel
-
-  release:
-    needs: [lint, build, test]
-    runs-on: ubuntu-latest
-    environment: Release
-    steps:
-      - run: echo "Lint, build and tests passed for ${{ github.sha }}"
