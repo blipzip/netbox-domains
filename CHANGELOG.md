@@ -3,7 +3,14 @@
 All notable changes to this project are documented here. The project uses
 [semantic versioning](https://semver.org/).
 
-## 0.1.0 (unreleased)
+## 0.1.1 (unreleased)
+
+The first release on PyPI. The plugin is unchanged from 0.1.0.
+
+- Releases are published to PyPI from GitHub Actions when a GitHub release is published, using
+  trusted publishing (OIDC), so no API token is stored.
+
+## 0.1.0 (2026-12-14)
 
 The first release. It supports NetBox 4.7.
 
@@ -19,5 +26,6 @@ The first release. It supports NetBox 4.7.
   filtering of domains by status, registrar, tenant, tag and contact.
 - Domains and registrars in the global search.
 - A top-level Domains section in the navigation menu.
-- Releases are published to PyPI from GitHub Actions when a GitHub release is published, using
-  trusted publishing (OIDC), so no API token is stored.
+- A publish workflow that runs when a GitHub release is published. It builds the package and is set
+  up for PyPI trusted publishing (OIDC), so no API token is stored. Its upload step is turned off
+  until the PyPI project exists.

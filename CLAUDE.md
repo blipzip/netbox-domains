@@ -41,6 +41,12 @@ Conventions this repo follows:
   `verbose_name`, `version`, `author`, `author_email`, `base_url`, `min_version` and `max_version`.
 - **Version:** single-sourced from `__version__`. pyproject reads it with
   `[tool.setuptools.dynamic]`.
+- **Version bumps:** a version is final once its GitHub release (`v<version>`) exists. Every PR that
+  changes `main` after that must bump `__version__` in the same PR, following semver: patch for fixes and
+  changes outside the plugin (CI, docs, packaging), minor for new features or a new NetBox series, major
+  for breaking changes. Before 1.0, breaking changes bump the minor version. With the bump, add a new
+  "unreleased" section at the top of `CHANGELOG.md` and a row to `COMPATIBILITY.md`. Never edit the
+  CHANGELOG section of a released version.
 - **Dependencies:** never add NetBox to `dependencies`. The plugin installs into NetBox's own
   environment.
 - **NetBox version range:**
@@ -106,5 +112,7 @@ anywhere: never add one as a secret.
 - **Pinning:** actions in `publish.yml` are pinned to commit SHAs with a version comment, and pip tools to
   exact versions. Keep them pinned when updating.
 
-To release: update `__version__`, move the `CHANGELOG.md` entry from "unreleased" to the release date,
-merge to `main`, then publish a GitHub release tagged `v<version>` and approve the deployment.
+To release: `__version__` was already bumped by the first PR after the previous release (see Version
+bumps). In a PR, change that version's `CHANGELOG.md` heading from "unreleased" to the release date and
+merge it to `main`. Then publish a GitHub release from `main` tagged `v<__version__>` and approve the
+deployment.
