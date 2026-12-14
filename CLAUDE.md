@@ -4,7 +4,7 @@ NetBox plugin (Django app `netbox_domains`) for domain names, their registrars, 
 It targets NetBox 4.7 (`min_version`/`max_version` in `netbox_domains/__init__.py`).
 
 - Repository: https://github.com/blipzip/netbox-domains
-- PyPI project: `netbox_domains` (owner BlipZip). It has not been published yet.
+- PyPI project: `netbox_domains` (owner BlipZip), published from GitHub Actions. See [Releasing](#releasing).
 - Display name: **NetBox Domains**
 
 ## Naming and trademark
@@ -87,3 +87,24 @@ The first run without `--keepdb` builds the test database from scratch, which ta
 - Build: `python -m build && twine check --strict dist/*`
 
 Record user-visible changes in `CHANGELOG.md`.
+
+## Releasing
+
+`.github/workflows/publish.yml` publishes to PyPI with trusted publishing (OIDC). No PyPI token is stored
+anywhere: never add one as a secret.
+
+- **Trigger:** publishing a GitHub release. Its tag must be `v` plus `__version__`, for example `v0.1.0`,
+  or the build job fails before anything is uploaded. PyPI never accepts the same version twice.
+- **Jobs:** `build` builds and checks the distributions without special permissions and uploads them as an
+  artifact. `publish` runs in the `Release` environment, the only job with `id-token: write`, and uploads
+  them with `pypa/gh-action-pypi-publish`.
+- **Release environment:** the GitHub environment that gates publishing. Only `v*` tags may deploy to it, a
+  maintainer must approve each deployment, and it has no secrets. Don't use it in any other job or workflow.
+- **PyPI trusted publisher:** owner `blipzip`, repository `netbox-domains`, workflow `publish.yml`,
+  environment `Release`. Renaming the workflow file or the environment breaks publishing until the
+  publisher on PyPI is updated to match.
+- **Pinning:** actions in `publish.yml` are pinned to commit SHAs with a version comment, and pip tools to
+  exact versions. Keep them pinned when updating.
+
+To release: update `__version__`, move the `CHANGELOG.md` entry from "unreleased" to the release date,
+merge to `main`, then publish a GitHub release tagged `v<version>` and approve the deployment.
