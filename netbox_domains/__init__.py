@@ -5,7 +5,7 @@ __version__ = '0.1.1'
 
 class DomainsConfig(PluginConfig):
     name = 'netbox_domains'
-    verbose_name = 'NetBox Domains'
+    verbose_name = 'Domains'
     description = 'Domain names, their registrars, tenants and contacts'
     version = __version__
     author = 'BlipZip'

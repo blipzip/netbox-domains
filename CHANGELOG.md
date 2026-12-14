@@ -5,8 +5,10 @@ All notable changes to this project are documented here. The project uses
 
 ## 0.1.1 (unreleased)
 
-The first release on PyPI. The plugin is unchanged from 0.1.0.
+The first release on PyPI.
 
+- The plugin's name in NetBox, which is the group heading on the permissions pages, is now "Domains"
+  instead of "NetBox Domains".
 - Releases are published to PyPI from GitHub Actions when a GitHub release is published, using
   trusted publishing (OIDC), so no API token is stored.
 
